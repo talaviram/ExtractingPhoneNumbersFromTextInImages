@@ -104,7 +104,7 @@ class VisionViewController: ViewController {
 		layer.borderWidth = 1
 		layer.frame = rect
 		boxLayer.append(layer)
-		previewView.videoPreviewLayer.insertSublayer(layer, at: 1)
+		previewView.insertSublayer(layer, at: 1)
 	}
 	
 	// Remove all drawn boxes. Must be called on main queue.
@@ -120,12 +120,12 @@ class VisionViewController: ViewController {
 	// Draws groups of colored boxes.
 	func show(boxGroups: [ColoredBoxGroup]) {
 		DispatchQueue.main.async {
-			let layer = self.previewView.videoPreviewLayer
+			let layer = self.previewView
 			self.removeBoxes()
 			for boxGroup in boxGroups {
 				let color = boxGroup.color
 				for box in boxGroup.boxes {
-					let rect = layer.layerRectConverted(fromMetadataOutputRect: box.applying(self.visionToAVFTransform))
+                    let rect = layer!.layerRectConverted(fromMetadataOutputRect: box.applying(self.visionToAVFTransform))
                     self.draw(rect: rect, color: color.cgColor)
 				}
 			}

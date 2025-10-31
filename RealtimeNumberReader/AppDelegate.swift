@@ -5,10 +5,13 @@ Abstract:
 The app delegate.
 */
 
-import UIKit
+import SwiftUI
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-	var window: UIWindow?
+@main
+struct MyApp: App {
+  var body: some Scene {
+    WindowGroup {
+            CameraViewSwiftUI()
+    }
+  }
 }
-

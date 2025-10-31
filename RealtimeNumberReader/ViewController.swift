@@ -11,9 +11,9 @@ import Vision
 
 class ViewController: UIViewController {
 	// MARK: - UI objects
-	@IBOutlet weak var previewView: PreviewView!
-	@IBOutlet weak var cutoutView: UIView!
-	@IBOutlet weak var numberView: UILabel!
+	var previewView: AVCaptureVideoPreviewLayer!
+	var cutoutView = UIView()
+	var numberView = UILabel()
 	var maskLayer = CAShapeLayer()
 	// The device orientation that's updated whenever the orientation changes to a
 	// different supported orientation.
@@ -21,13 +21,13 @@ class ViewController: UIViewController {
 	
 	// MARK: - Capture related objects
 	private let captureSession = AVCaptureSession()
-    let captureSessionQueue = DispatchQueue(label: "com.example.apple-samplecode.CaptureSessionQueue")
-    
+	let captureSessionQueue = DispatchQueue(label: "com.example.apple-samplecode.CaptureSessionQueue")
+	
 	var captureDevice: AVCaptureDevice?
-    
+	
 	var videoDataOutput = AVCaptureVideoDataOutput()
-    let videoDataOutputQueue = DispatchQueue(label: "com.example.apple-samplecode.VideoDataOutputQueue")
-    
+	let videoDataOutputQueue = DispatchQueue(label: "com.example.apple-samplecode.VideoDataOutputQueue")
+	
 	// MARK: - Region of interest (ROI) and text orientation
 	// The region of the video data output buffer that recognition should be run on,
 	// which gets recalculated once the bounds of the preview layer are known.
@@ -53,13 +53,25 @@ class ViewController: UIViewController {
 		super.viewDidLoad()
 		
 		// Set up the preview view.
+		previewView = AVCaptureVideoPreviewLayer(session: captureSession)
+		previewView.videoGravity = .resizeAspectFill
+		previewView.frame = view.bounds
+		view.layer.insertSublayer(previewView, at: 0)
 		previewView.session = captureSession
 		
 		// Set up the cutout view.
+		cutoutView.frame = view.bounds
+		view.addSubview(cutoutView)
 		cutoutView.backgroundColor = UIColor.gray.withAlphaComponent(0.5)
 		maskLayer.backgroundColor = UIColor.clear.cgColor
 		maskLayer.fillRule = .evenOdd
 		cutoutView.layer.mask = maskLayer
+
+		numberView.frame = view.bounds
+		view.addSubview(numberView)
+
+		let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+		view.addGestureRecognizer(tap)
 		
         // Starting the capture session is a blocking call. Perform setup using
         // a dedicated serial dispatch queue to prevent blocking the main thread.
@@ -84,7 +96,7 @@ class ViewController: UIViewController {
 		}
 		
 		// Handle device orientation in the preview layer.
-		if let videoPreviewLayerConnection = previewView.videoPreviewLayer.connection {
+		if let videoPreviewLayerConnection = previewView.connection {
 			if let newVideoOrientation = AVCaptureVideoOrientation(deviceOrientation: deviceOrientation) {
 				videoPreviewLayerConnection.videoOrientation = newVideoOrientation
 			}
@@ -96,6 +108,7 @@ class ViewController: UIViewController {
 	
 	override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
+		previewView.frame = view.bounds
 		updateCutout()
 	}
 	
@@ -135,7 +148,7 @@ class ViewController: UIViewController {
 	func updateCutout() {
 		// Figure out where the cutout ends up in layer coordinates.
 		let roiRectTransform = bottomToTopTransform.concatenating(uiRotationTransform)
-		let cutout = previewView.videoPreviewLayer.layerRectConverted(fromMetadataOutputRect: regionOfInterest.applying(roiRectTransform))
+		let cutout = previewView.layerRectConverted(fromMetadataOutputRect: regionOfInterest.applying(roiRectTransform))
 		
 		// Create the mask.
 		let path = UIBezierPath(rect: cutoutView.frame)
@@ -236,25 +249,25 @@ class ViewController: UIViewController {
 	
 	func showString(string: String) {
 		// Stop the camera synchronously to stop receiving buffers.
-        // Then update the number view asynchronously.
+		// Then update the number view asynchronously.
 		captureSessionQueue.sync {
 			self.captureSession.stopRunning()
-            DispatchQueue.main.async {
-                self.numberView.text = string
-                self.numberView.isHidden = false
-            }
+			DispatchQueue.main.async {
+				self.numberView.text = string
+				self.numberView.isHidden = false
+			}
 		}
 	}
 	
-	@IBAction func handleTap(_ sender: UITapGestureRecognizer) {
-        captureSessionQueue.async {
-            if !self.captureSession.isRunning {
-                self.captureSession.startRunning()
-            }
-            DispatchQueue.main.async {
-                self.numberView.isHidden = true
-            }
-        }
+	@objc private func handleTap(_ g: UITapGestureRecognizer) {
+		captureSessionQueue.async {
+			if !self.captureSession.isRunning {
+				self.captureSession.startRunning()
+			}
+			DispatchQueue.main.async {
+				self.numberView.isHidden = true
+			}
+		}
 	}
 }
 
