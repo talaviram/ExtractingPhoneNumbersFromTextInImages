@@ -2,6 +2,8 @@
 
 Analyze and filter phone numbers from text in live capture by using Vision.
 
+This is a modified version to wrap it around SwiftUI
+
 ## Overview
 
 New in iOS 13, the Vision framework adds improved text-recognition capabilites that enable you to more easily extract text data from images. The sample app shows you how to use these capabilities to detect and display phone numbers scanned by the camera. It highlights the use of the fast recognition level and a reduced scope to provide responsive real-time text recognition.
@@ -38,8 +40,8 @@ Disabling language correction improves performance but produces less accurate re
 ## Configure the sample code project
 
 To run this sample app, you need the following:
-- Xcode 11 or later
-- iPhone with iOS 13 or later
+- Xcode 13 or later
+- iPhone with iOS 15 or later
 
 Connect the iPhone to the Mac over USB. The first time you run this sample app, the system prompts you to grant the app access to the camera. You must allow the sample app to access the camera for it to function correctly.
 
